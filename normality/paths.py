@@ -41,9 +41,11 @@ def safe_filename(
     file_name = _safe_name(file_name, sep=sep)
     if file_name is None:
         return decode_path(default)
-    file_name = file_name[:MAX_LENGTH]
     extension = _safe_name(extension or _extension, sep=sep)
-    if extension is not None:
-        file_name = ".".join((file_name, extension))
-        file_name = file_name[:MAX_LENGTH]
-    return file_name
+    if extension is None:
+        return file_name[:MAX_LENGTH]
+    # Shorten the name rather than the end of the result so that the extension
+    # is kept. Leave room for the dot and at least one character of the name.
+    extension = extension[: MAX_LENGTH - 2]
+    file_name = file_name[: MAX_LENGTH - len(extension) - 1]
+    return ".".join((file_name, extension))
